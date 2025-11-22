@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>王菲菲 - 绝世大美女</title>
+    <!-- Tailwind CSS (无需下载，直接用) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 配置 Tailwind -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'rose-gold': '#b76e79',
+              'soft-pink': '#fff0f5',
+              'cute-pink': '#ffb7c5',
+              'cream': '#fffdd0',
+            },
+            fontFamily: {
+              serif: ['"Noto Serif SC"', 'STSong', 'SimSun', 'serif'],
+              sans: ['"Noto Sans SC"', 'system-ui', '-apple-system', 'sans-serif'],
+              cute: ['"Comic Sans MS"', '"Chalkboard SE"', 'sans-serif'],
+            },
+            animation: {
+              'pop-in': 'popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+              'float-slow': 'float 6s ease-in-out infinite',
+              'float-medium': 'float 4s ease-in-out infinite',
+              'float-fast': 'float 3s ease-in-out infinite',
+              'wiggle': 'wiggle 1s ease-in-out infinite',
+              'blob': 'blob 7s infinite',
+            },
+            keyframes: {
+              popIn: {
+                '0%': { opacity: '0', transform: 'scale(0.5) translateY(20px)' },
+                '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+              },
+              float: {
+                '0%, 100%': { transform: 'translateY(0)' },
+                '50%': { transform: 'translateY(-15px)' },
+              },
+              wiggle: {
+                '0%, 100%': { transform: 'rotate(-3deg)' },
+                '50%': { transform: 'rotate(3deg)' },
+              },
+              blob: {
+                '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                '100%': { transform: 'translate(0px, 0px) scale(1)' },
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <!-- 谷歌字体 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@300;400;500&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+    
+    <!-- React 和 ReactDOM (网页运行 React 必须) -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel (让浏览器能看懂 React 代码) -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+      body {
+        /* 可爱的鼠标指针 */
+        cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="%23fb7185"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>'), auto;
+      }
+      /* 隐藏滚动条但保留功能 */
+      ::-webkit-scrollbar { width: 8px; }
+      ::-webkit-scrollbar-track { background: #fff0f5; }
+      ::-webkit-scrollbar-thumb { background: #fda4af; border-radius: 10px; }
+      ::-webkit-scrollbar-thumb:hover { background: #fb7185; }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.30.0",
+    "vite": "https://aistudiocdn.com/vite@^7.2.4",
+    "@vitejs/plugin-react": "https://aistudiocdn.com/@vitejs/plugin-react@^5.1.1"
+  }
+}
+</script>
+</head>
+<body class="bg-soft-pink text-slate-800 antialiased overflow-x-hidden">
+    <div id="root"></div>
+
+    <!-- 我们的所有代码都在这里，不用改其他文件了 -->
+    <script type="text/babel">
+      const { useState, useEffect } = React;
+
+      // ================= 配置区 =================
+      const AVATAR_URL = "https://s21.ax1x.com/2025/11/21/pZFOVkF.jpg";
+      
+      const PHOTOS = [
+        { id: 1, caption: "笑得好甜呀", url: "https://i.postimg.cc/VvwDvqvZ/2d65becb902fa96529e249b200b7c0db.jpg" },
+        { id: 2, caption: "气质满分 ✨", url: "https://s21.ax1x.com/2025/11/21/pZFOVkF.jpg" },
+        { id: 3, caption: "今日份心动", url: "https://i.postimg.cc/d0qs2XXD/7c0dc7b68274d7f1fed831a48319fe9e.jpg" },
+      ];
+
+      const BLESSINGS = [
+        "王菲菲天天开心 🌸", "宇宙超级无敌大美女 ✨", "人见人爱花见花开 💖",
+        "暴富暴美 💎", "永远18岁 🎂", "仙女下凡 🧚‍♀️",
+        "元气满满 🌟", "光彩照人 ✨", "心想事成 🌈",
+        "今日份美貌正常营业 📸", "甜度满分 🍬", "美到犯规 🚫"
+      ];
+
+      const AI_PRAISES = [
+        "王菲菲的美貌今天是全糖去冰！愿大美女王菲菲天天开心！",
+        "糟糕，是心动的感觉！王菲菲不仅长得美，性格也超级好，愿大美女天天开心！",
+        "有人问我什么是绝世美女，我反手就拿出了王菲菲的照片。愿大美女王菲菲天天开心！",
+        "你是人间的四月天，是笑响点亮了四面风。王菲菲大美女天天开心！",
+        "今天也是被王菲菲美貌暴击的一天，建议申请吉尼斯世界纪录：最美仙女。愿你天天开心！",
+        "玫瑰花如果会说话，见到王菲菲也会羞红了脸。愿大美女永远明艳动人，天天开心！",
+        "这哪里是照片，这分明是艺术品！王菲菲的每一帧都是壁纸。愿大美女天天开心！",
+        "不得不说，上帝在创造王菲菲的时候，一定加了满勺的‘美丽’和‘可爱’。天天开心哦！"
+      ];
+
+      // ================= 组件区 =================
+
+      // 导航栏
+      const Navigation = ({ currentView, setView, isScreenshotMode, toggleScreenshotMode }) => {
+        const [isScrolled, setIsScrolled] = useState(false);
+
+        useEffect(() => {
+          const handleScroll = () => setIsScrolled(window.scrollY > 20);
+          window.addEventListener('scroll', handleScroll);
+          return () => window.removeEventListener('scroll', handleScroll);
+        }, []);
+
+        if (isScreenshotMode) {
+          return (
+            <div className="fixed bottom-8 right-8 z-50 animate-pop-in">
+              <button onClick={toggleScreenshotMode} className="bg-slate-800/80 text-white px-6 py-3 rounded-full shadow-xl backdrop-blur-md flex items-center space-x-2">
+                <span>↩️ 退出拍照</span>
+              </button>
+            </div>
+          );
+        }
+
+        const linkClass = (view) => `
+          cursor-pointer px-3 py-2 md:px-4 rounded-full transition-all duration-300 text-sm md:text-base whitespace-nowrap
+          ${currentView === view ? 'bg-rose-100 text-rose-600 font-bold shadow-sm' : 'text-slate-600 hover:bg-rose-50 hover:text-rose-500'}
+        `;
+
+        return (
+          <nav className="fixed top-6 left-0 right-0 z-50 flex justify-center pointer-events-none">
+            <div className={`pointer-events-auto flex items-center space-x-1 md:space-x-2 px-3 py-2 md:px-6 md:py-3 rounded-full backdrop-blur-md shadow-lg shadow-rose-100/50 border border-white/50 transition-all duration-300 ${isScrolled ? 'bg-white/90 scale-95' : 'bg-white/70'}`}>
+              <div className="hidden md:block mr-2 md:mr-4 text-lg font-serif font-bold text-rose-500 px-2">Wang Feifei 🌸</div>
+              <button onClick={() => setView('HOME')} className={linkClass('HOME')}>首页</button>
+              <button onClick={() => setView('GALLERY')} className={linkClass('GALLERY')}>美照墙</button>
+              <button onClick={() => setView('TRIBUTE')} className={linkClass('TRIBUTE')}>AI夸夸</button>
+              <div className="w-px h-6 bg-slate-200 mx-2"></div>
+              <button onClick={toggleScreenshotMode} className="p-2 rounded-full text-slate-500 hover:bg-rose-50 hover:text-rose-500" title="拍照模式">📷</button>
+            </div>
+          </nav>
+        );
+      };
+
+      // 首页
+      const Hero = ({ onExplore, isScreenshotMode }) => {
+        const [bubbles, setBubbles] = useState([]);
+
+        useEffect(() => {
+          const newBubbles = Array.from({ length: 15 }).map((_, i) => ({
+            id: i,
+            text: BLESSINGS[i % BLESSINGS.length],
+            top: Math.random() * 85 + 5,
+            left: Math.random() * 90 + 5,
+            scale: 0.8 + Math.random() * 0.4,
+            delay: `${Math.random() * 2}s`,
+            duration: `${3 + Math.random() * 4}s`,
+            rotation: Math.random() * 20 - 10,
+            color: ['bg-rose-100 text-rose-600', 'bg-pink-100 text-pink-600', 'bg-purple-100 text-purple-600'][Math.floor(Math.random() * 3)]
+          }));
+          setBubbles(newBubbles);
+        }, []);
+
+        const handleCopyUrl = () => {
+          const url = window.location.href;
+          prompt("请全选复制下面的网址分享给朋友：", url);
+        };
+
+        return (
+          <div className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-soft-pink via-white to-rose-50 py-20">
+            <div className="absolute inset-0 overflow-hidden pointer-events-none">
+              {bubbles.map(b => (
+                <div key={b.id} className={`absolute px-4 py-2 rounded-full shadow-md font-medium text-sm animate-float-medium opacity-80 z-0 ${b.color}`}
+                  style={{ top: `${b.top}%`, left: `${b.left}%`, transform: `scale(${b.scale}) rotate(${b.rotation}deg)`, animationDelay: b.delay, animationDuration: b.duration }}>
+                  {b.text}
+                </div>
+              ))}
+            </div>
+
+            <div className={`relative z-10 text-center px-4 max-w-5xl mx-auto space-y-8 transition-all duration-500 ${isScreenshotMode ? 'scale-105' : ''}`}>
+              <div className="relative inline-block group">
+                <div className="absolute -inset-4 bg-gradient-to-r from-rose-300 via-pink-400 to-rose-300 rounded-full blur-xl opacity-50 animate-pulse"></div>
+                <img src={AVATAR_URL} className="relative w-56 h-56 md:w-72 md:h-72 rounded-full object-cover border-[8px] border-white shadow-2xl" alt="Avatar" />
+                <div className="absolute bottom-4 right-4 bg-white p-2 rounded-full shadow-lg animate-bounce">💖</div>
+              </div>
+
+              <div className={`backdrop-blur-sm bg-white/30 p-8 rounded-3xl border border-white/50 shadow-xl ${isScreenshotMode ? 'bg-transparent shadow-none border-none' : ''}`}>
+                <div className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-gradient-to-r from-rose-400 to-pink-500 text-white text-sm font-bold shadow-md mb-6">
+                  <span className="animate-spin">✨</span><span>官方认证 · 绝世大美女</span><span className="animate-spin">✨</span>
+                </div>
+                <h1 className="text-5xl md:text-7xl font-serif font-bold text-slate-800 drop-shadow-sm mb-4">
+                  <span className="bg-clip-text text-transparent bg-gradient-to-r from-rose-500 to-pink-600">王菲菲</span>
+                </h1>
+                <div className="flex justify-center items-center space-x-3 text-2xl md:text-4xl font-serif text-rose-500 mb-6">
+                  <span>🌸</span><h2 className="font-bold tracking-widest">天天开心</h2><span>🌸</span>
+                </div>
+                <p className="text-slate-600 text-lg md:text-xl font-medium leading-relaxed">
+                  可爱在性感面前一文不值，<br/>但王菲菲 <strong>又可爱又性感</strong>，简直犯规！
+                </p>
+
+                {!isScreenshotMode && (
+                  <div className="pt-8 flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-4">
+                    <button onClick={onExplore} className="px-8 py-4 bg-gradient-to-r from-rose-400 to-pink-500 text-white text-lg font-bold rounded-full shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all w-full md:w-auto">
+                      进入大美女的专属空间
+                    </button>
+                    <button onClick={handleCopyUrl} className="px-8 py-4 bg-white text-rose-500 border-2 border-rose-100 hover:border-rose-300 text-lg font-bold rounded-full shadow-sm hover:bg-rose-50 transition-all w-full md:w-auto">
+                      🔗 分享给朋友
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      };
+
+      // 美照墙
+      const Gallery = ({ isScreenshotMode }) => {
+        return (
+          <div className="py-24 px-4 max-w-7xl mx-auto min-h-screen bg-slate-50/50">
+            <div className="text-center mb-16">
+              <span className="inline-block px-4 py-1 rounded-full bg-rose-100 text-rose-500 text-sm font-bold mb-4">Photo Gallery</span>
+              <h2 className="text-5xl md:text-6xl font-serif font-bold text-slate-800 mb-6">✨ 绝美瞬间 ✨</h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12 px-4">
+              {PHOTOS.map((photo, index) => (
+                <div key={photo.id} className={`bg-white p-4 pb-16 shadow-lg transform transition-all duration-500 ${!isScreenshotMode ? 'hover:-translate-y-2 hover:scale-105' : ''} ${index % 2 === 0 ? 'rotate-1' : '-rotate-1'}`}>
+                  <div className="aspect-[3/4] overflow-hidden bg-slate-100 mb-4 border-2 border-slate-100">
+                    <img src={photo.url} alt={photo.caption} className="w-full h-full object-cover" />
+                  </div>
+                  <div className="text-center font-serif text-2xl text-slate-700">{photo.caption}</div>
+                  <div className="text-center mt-2 text-xs text-slate-400 uppercase tracking-widest">Wang Feifei</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      };
+
+      // AI 夸夸
+      const AiTribute = ({ isScreenshotMode }) => {
+        const [text, setText] = useState("");
+        const [loading, setLoading] = useState(false);
+
+        const generate = () => {
+          setLoading(true);
+          // 模拟 AI 思考时间
+          setTimeout(() => {
+            const randomPraise = AI_PRAISES[Math.floor(Math.random() * AI_PRAISES.length)];
+            setText(randomPraise);
+            setLoading(false);
+          }, 1500);
+        };
+
+        const displayText = text || (isScreenshotMode ? "王菲菲的美貌今天是全糖去冰！愿大美女王菲菲天天开心！" : "");
+
+        return (
+          <div className="min-h-screen flex flex-col items-center justify-center bg-rose-50 px-4 py-20 relative overflow-hidden">
+            <div className="absolute inset-0 pointer-events-none">
+              <div className="absolute top-20 left-10 text-6xl opacity-20 animate-float-slow">🍬</div>
+              <div className="absolute bottom-20 right-10 text-6xl opacity-20 animate-float-medium">🧁</div>
+            </div>
+            <div className={`max-w-3xl w-full bg-white/80 backdrop-blur-xl rounded-[3rem] shadow-2xl p-8 md:p-16 text-center border border-white transition-all ${isScreenshotMode ? 'bg-transparent shadow-none border-none' : ''}`}>
+              {!isScreenshotMode && (
+                <>
+                  <div className="inline-flex p-5 bg-rose-100 rounded-full mb-8 text-rose-500 shadow-inner"><span className="text-4xl">🤖</span></div>
+                  <h2 className="text-3xl md:text-5xl font-serif font-bold text-slate-800 mb-4">智能夸夸机</h2>
+                  <p className="text-slate-500 mb-12 text-lg">点击按钮，生成今日份的彩虹屁！</p>
+                </>
+              )}
+              {displayText && (
+                <div className={`bg-gradient-to-br from-rose-50 to-pink-50 p-10 rounded-3xl border-2 border-rose-100 shadow-lg mb-12 transform ${isScreenshotMode ? 'scale-110 border-4 shadow-2xl' : 'rotate-1'}`}>
+                   <p className="text-rose-800 font-serif text-xl md:text-3xl leading-loose font-bold italic">{displayText}</p>
+                </div>
+              )}
+              {!isScreenshotMode && (
+                <button onClick={generate} disabled={loading} className={`px-12 py-5 text-xl font-bold text-white rounded-full transition-all ${loading ? 'bg-slate-300' : 'bg-gradient-to-r from-rose-400 to-pink-500 hover:shadow-xl hover:-translate-y-1'}`}>
+                  {loading ? "AI正在绞尽脑汁..." : "✨ 生成今日份赞美 ✨"}
+                </button>
+              )}
+            </div>
+          </div>
+        );
+      };
+
+      // 主程序
+      const App = () => {
+        const [view, setView] = useState('HOME');
+        const [isScreenshotMode, setScreenshotMode] = useState(false);
+
+        const Content = () => {
+          switch(view) {
+            case 'GALLERY': return <Gallery isScreenshotMode={isScreenshotMode} />;
+            case 'TRIBUTE': return <AiTribute isScreenshotMode={isScreenshotMode} />;
+            default: return <Hero onExplore={() => setView('GALLERY')} isScreenshotMode={isScreenshotMode} />;
+          }
+        };
+
+        return (
+          <div className="font-sans text-slate-800 bg-soft-pink min-h-screen flex flex-col">
+            <Navigation currentView={view} setView={setView} isScreenshotMode={isScreenshotMode} toggleScreenshotMode={() => setScreenshotMode(!isScreenshotMode)} />
+            <main className="flex-grow">{Content()}</main>
+            {!isScreenshotMode && (
+              <footer className="bg-white/80 backdrop-blur-md text-slate-500 py-12 text-center border-t border-rose-100">
+                <p className="font-serif text-2xl text-rose-500 mb-4 font-bold">"愿王菲菲天天开心"</p>
+                <p className="text-xs text-slate-400 uppercase">© 2024 Wang Feifei Fan Club</p>
+              </footer>
+            )}
+          </div>
+        );
+      };
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+    </script>
+</body>
+</html>
